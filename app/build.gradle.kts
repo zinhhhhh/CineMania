@@ -35,6 +35,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.shimmer)
     implementation(libs.browser.v180)
 
     // AndroidX, Material

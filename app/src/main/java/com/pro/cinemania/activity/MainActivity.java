@@ -2,27 +2,30 @@ package com.pro.cinemania.activity;
 
 import android.os.Bundle;
 import android.view.View;
-import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.pro.cinemania.R;
 import com.pro.cinemania.adapter.MovieAdapter;
+import com.pro.cinemania.adapter.SkeletonAdapter;
 import com.pro.cinemania.databinding.ActivityMainBinding;
 import com.pro.cinemania.model.Movie;
-import com.pro.cinemania.ui.MovieViewModel;
+import com.pro.cinemania.repo.MovieRepository;
 
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
-    private ActivityMainBinding binding;
-    private MovieViewModel viewModel;
-    private MovieAdapter adapter;
 
-    enum UiState { LOADING, SUCCESS, EMPTY, ERROR }
+    private ActivityMainBinding binding;
+    private MovieAdapter adapter;
+    private SkeletonAdapter skeletonAdapter;
+    private MovieRepository repo;
+
+    private enum UiState { LOADING, CONTENT, EMPTY, ERROR }
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -32,71 +35,83 @@ public class MainActivity extends AppCompatActivity {
 
         setSupportActionBar(binding.toolbar);
 
-        adapter = new MovieAdapter(movie -> MovieDetailActivity.start(this, movie));
+        // RecyclerView
+        adapter = new MovieAdapter(movie ->
+                MovieDetailActivity.start(MainActivity.this, movie));
+        skeletonAdapter = new SkeletonAdapter(8); // số item skeleton placeholder
+
         int span = 2;
-        GridLayoutManager glm = new GridLayoutManager(this, span);
-        binding.recycler.setLayoutManager(glm);
-        binding.recycler.addItemDecoration(new GridSpacingItemDecoration(span, dp(8), true));
-        binding.recycler.setHasFixedSize(true);
-        binding.recycler.setItemViewCacheSize(12);
-        binding.recycler.setAdapter(adapter);
+        GridLayoutManager glm = new GridLayoutManager(this, span, RecyclerView.VERTICAL, false);
+        binding.rv.setLayoutManager(glm);
+        // Hiển thị skeleton ngay lần đầu
+        binding.rv.setAdapter(skeletonAdapter);
 
-        binding.swipe.setOnRefreshListener(() -> viewModel.fetchMovies());
+        // Repo
+        repo = new MovieRepository(getApplicationContext());
+
+        // Pull-to-refresh: show skeleton trước rồi load
+        binding.swipe.setOnRefreshListener(() -> {
+            setUiState(UiState.LOADING);
+            loadData();
+        });
+
+        // First load
         setUiState(UiState.LOADING);
-
-        viewModel = new ViewModelProvider(this).get(MovieViewModel.class);
-        viewModel.getAllMovies().observe(this, this::renderList);
-
-        viewModel.fetchMovies();
+        loadData();
     }
 
-    private void renderList(List<Movie> list) {
-        binding.swipe.setRefreshing(false);
-        if (list == null) { setUiState(UiState.ERROR); return; }
-        if (list.isEmpty()) { setUiState(UiState.EMPTY); return; }
-        adapter.submitList(list);
-        setUiState(UiState.SUCCESS);
-    }
+    private void loadData() {
+        repo.loadMoviesAsync((movies, error) -> runOnUiThread(() -> {
+            binding.swipe.setRefreshing(false);
 
-    private void setUiState(UiState state) {
-        binding.shimmer.setVisibility(state == UiState.LOADING ? View.VISIBLE : View.GONE);
-        if (state == UiState.LOADING) binding.shimmer.startShimmer(); else binding.shimmer.stopShimmer();
-        binding.recycler.setVisibility(state == UiState.SUCCESS ? View.VISIBLE : View.GONE);
-
-        TextView tv = binding.stateText;
-        if (state == UiState.EMPTY) {
-            tv.setText("Không có dữ liệu"); tv.setVisibility(View.VISIBLE);
-        } else if (state == UiState.ERROR) {
-            tv.setText("Đã xảy ra lỗi"); tv.setVisibility(View.VISIBLE);
-        } else {
-            tv.setVisibility(View.GONE);
-        }
-    }
-
-    private int dp(int v){ return Math.round(getResources().getDisplayMetrics().density * v); }
-
-    /** ItemDecoration cho grid spacing */
-    public static class GridSpacingItemDecoration extends RecyclerView.ItemDecoration {
-        private final int spanCount, spacing;
-        private final boolean includeEdge;
-        public GridSpacingItemDecoration(int spanCount, int spacing, boolean includeEdge) {
-            this.spanCount = spanCount; this.spacing = spacing; this.includeEdge = includeEdge;
-        }
-        @Override
-        public void getItemOffsets(android.graphics.Rect outRect, View view,
-                                   RecyclerView parent, RecyclerView.State state) {
-            int pos = parent.getChildAdapterPosition(view);
-            int col = pos % spanCount;
-            if (includeEdge) {
-                outRect.left  = spacing - col * spacing / spanCount;
-                outRect.right = (col + 1) * spacing / spanCount;
-                if (pos < spanCount) outRect.top = spacing;
-                outRect.bottom = spacing;
-            } else {
-                outRect.left  = col * spacing / spanCount;
-                outRect.right = spacing - (col + 1) * spacing / spanCount;
-                if (pos >= spanCount) outRect.top = spacing;
+            if (error != null) {
+                setUiState(UiState.ERROR);
+                binding.stateText.setText(getString(R.string.state_error, error.getMessage()));
+                Toast.makeText(this, error.getMessage(), Toast.LENGTH_SHORT).show();
+                return;
             }
+            if (movies == null || movies.isEmpty()) {
+                setUiState(UiState.EMPTY);
+                return;
+            }
+            adapter.submit(movies);
+            setUiState(UiState.CONTENT);
+        }));
+    }
+
+    private void setUiState(UiState s) {
+        switch (s) {
+            case LOADING:
+                // Dùng skeleton thay overlay
+                if (binding.loadingOverlay != null) binding.loadingOverlay.setVisibility(View.GONE);
+                binding.stateText.setVisibility(View.GONE);
+                if (binding.rv.getAdapter() != skeletonAdapter) {
+                    binding.rv.setAdapter(skeletonAdapter);
+                }
+                break;
+            case CONTENT:
+                if (binding.loadingOverlay != null) binding.loadingOverlay.setVisibility(View.GONE);
+                binding.stateText.setVisibility(View.GONE);
+                if (binding.rv.getAdapter() != adapter) {
+                    binding.rv.setAdapter(adapter);
+                }
+                break;
+            case EMPTY:
+                if (binding.loadingOverlay != null) binding.loadingOverlay.setVisibility(View.GONE);
+                if (binding.rv.getAdapter() != adapter) {
+                    binding.rv.setAdapter(adapter);
+                }
+                binding.stateText.setVisibility(View.VISIBLE);
+                binding.stateText.setText(R.string.state_empty);
+                break;
+            case ERROR:
+                if (binding.loadingOverlay != null) binding.loadingOverlay.setVisibility(View.GONE);
+                if (binding.rv.getAdapter() != adapter) {
+                    binding.rv.setAdapter(adapter);
+                }
+                binding.stateText.setVisibility(View.VISIBLE);
+                // text error đã set ở loadData()
+                break;
         }
     }
 }

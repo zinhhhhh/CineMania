@@ -1,7 +1,15 @@
 <resources>
     <string name="app_name">CineMania</string>
     <string name="state_empty">Không có dữ liệu</string>
-    <string name="state_error">Đã xảy ra lỗi</string>
+    <string name="state_error">Đã xảy ra lỗi: %1$s</string>
     <string name="watch_now">Xem phim</string>
     <string name="no_watch_link">Chưa có link xem cho phim này</string>
+    <string name="please_wait">Vui lòng đợi trong chốc lát…</string>
+    <string name="no_watch_url">Chưa có link xem</string>
+    <string name="browser_fallback">Không tìm thấy trình duyệt phù hợp, mở bằng trình duyệt mặc định.</string>
+    <string name="rating_format">⭐ %1$.1f</string>
+    <string name="opening_link_wait">Đang mở liên kết…</string>
+    <string name="opening_link_slow">Trang đang phản hồi chậm…</string>
+    <string name="action_open_browser">Mở trình duyệt</string>
+    <string name="no_browser_found">Không tìm thấy trình duyệt phù hợp.</string>
 </resources>
