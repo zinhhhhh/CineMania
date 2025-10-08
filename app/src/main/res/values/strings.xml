@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">CineMania</string>
+    <string name="state_empty">Không có dữ liệu</string>
+    <string name="state_error">Đã xảy ra lỗi</string>
+    <string name="watch_now">Xem phim</string>
+    <string name="no_watch_link">Chưa có link xem cho phim này</string>
+</resources>

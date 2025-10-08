@@ -1,0 +1,41 @@
+{
+  "page": 1,
+  "results": [
+    {
+      "id": 653346,
+      "title": "Kingdom of the Planet of the Apes",
+      "overview": "Several generations in the future following Caesar's reign, apes are the dominant species living harmoniously and humans have been reduced to living in the shadows. As a new tyrannical ape leader builds his empire, one young ape undertakes a harrowing journey that will cause him to question all that he has known about the past and to make choices that will define a future for apes and humans alike.",
+      "poster_path": "https://upload.wikimedia.org/wikipedia/en/c/cf/Kingdom_of_the_Planet_of_the_Apes_poster.jpg",
+      "backdrop_path": "https://upload.wikimedia.org/wikipedia/en/c/cf/Kingdom_of_the_Planet_of_the_Apes_poster.jpg",
+      "vote_average": 7.3,
+      "watchUrl": "https://www.themoviedb.org/movie/653346"
+    },
+    {
+      "id": 929590,
+      "title": "Civil War",
+      "overview": "In the near future, a group of war journalists attempt to survive while reporting the truth as the United States stands on the brink of civil war.",
+      "poster_path": "https://upload.wikimedia.org/wikipedia/vi/thumb/5/53/Captain_America_Civil_War_poster.jpg/250px-Captain_America_Civil_War_poster.jpg",
+      "backdrop_path": "https://cdnmedia.baotintuc.vn/2016/04/28/16/07/Poster-Captan-America.jpg",
+      "vote_average": 7.4,
+      "watchUrl": "https://www.themoviedb.org/movie/929590"
+    },
+    {
+      "id": 823464,
+      "title": "Godzilla x Kong: The New Empire",
+      "overview": "Following their explosive showdown, Godzilla and Kong must reunite against a colossal undiscovered threat hidden within our world, challenging their very existence – and our own.",
+      "poster_path": "https://upload.wikimedia.org/wikipedia/en/b/be/Godzilla_x_kong_the_new_empire_poster.jpg",
+      "backdrop_path": "https://flhsnews.com/wp-content/uploads/2024/05/godzilla-x-kong-the-new-empire-mothra-shimo-skar-king.webp",
+      "vote_average": 7.2,
+      "watchUrl": "https://www.themoviedb.org/movie/823464"
+    },
+    {
+      "id": 1011985,
+      "title": "Kung Fu Panda 4",
+      "overview": "Po is gearing up to become the spiritual leader of his Valley of Peace, but also needs someone to take his place as Dragon Warrior. As such, he will train a new kung fu practitioner for the spot and will encounter a villain called the Chameleon who conjures villains from the past.",
+      "poster_path": "https://cellphones.com.vn/sforum/wp-content/uploads/2024/02/lich-chieu-phim-kung-fu-panda-4-1.jpg",
+      "backdrop_path": "https://cellphones.com.vn/sforum/wp-content/uploads/2024/02/lich-chieu-phim-kung-fu-panda-4-4.jpg",
+      "vote_average": 7.1,
+      "watchUrl": "https://www.themoviedb.org/movie/1011985"
+    }
+  ]
+}
